@@ -1,0 +1,765 @@
+podcast · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The #ZNL Podcast - Leadership, Innovation & Digital Transformation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #2d1b4e 100%);
+            color: white;
+            padding: 100px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 50%, rgba(0, 191, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(255, 51, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(255, 165, 0, 0.1) 0%, transparent 50%);
+            opacity: 1;
+        }
+
+        .logo-container {
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .znl-logo {
+            width: 280px;
+            height: auto;
+            margin: 0 auto;
+            filter: drop-shadow(0 10px 30px rgba(0, 191, 255, 0.3));
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .hero .tagline {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .hero .subtitle {
+            font-size: 1.1em;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00bfff, #ff33ff);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00a0e0, #e000e0);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 51, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1a2a4a;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #00bfff, #ff33ff) border-box;
+            border: 2px solid transparent;
+            transform: translateY(-2px);
+        }
+
+        /* Navigation */
+        nav {
+            background: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: #0066cc;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #0066cc;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00bfff, #ff33ff, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, #00bfff, #ff33ff, #ffa500);
+            margin: 20px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Episode Cards */
+        .episodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .episode-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .episode-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .episode-header {
+            background: linear-gradient(135deg, #1a2a4a, #2d1b4e);
+            color: white;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .episode-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(255, 51, 255, 0.2));
+            border-radius: 50%;
+            filter: blur(30px);
+        }
+
+        .episode-number {
+            font-size: 0.9em;
+            opacity: 0.9;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .episode-guest {
+            font-size: 1.8em;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .guest-title {
+            font-size: 0.95em;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .episode-body {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .episode-body h4 {
+            color: #0066cc;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .episode-body ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .episode-body li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+        }
+
+        .episode-body li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            background: linear-gradient(135deg, #00bfff, #ff33ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        .watch-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #00bfff, #ff33ff);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .watch-btn:hover {
+            background: linear-gradient(135deg, #00a0e0, #e000e0);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 51, 255, 0.3);
+        }
+
+        /* Social Links */
+        .social-section {
+            background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #2d1b4e 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 30% 50%, rgba(0, 191, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(255, 165, 0, 0.1) 0%, transparent 50%);
+            opacity: 1;
+        }
+
+        .social-section h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-section .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .social-link {
+            background: white;
+            color: #1a2a4a;
+            padding: 20px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2em;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 191, 255, 0.5);
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #00bfff, #ff33ff, #ffa500) border-box;
+            border: 2px solid transparent;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        footer a {
+            background: linear-gradient(135deg, #00bfff, #ff33ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.2em;
+            }
+
+            .hero .tagline {
+                font-size: 1.1em;
+            }
+
+            .episodes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Icons */
+        .icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="hero-content">
+            <div class="logo-container">
+                <svg class="znl-logo" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- "THE" text -->
+                    <text x="40" y="50" font-family="Arial, sans-serif" font-size="24" font-weight="300" fill="white" transform="rotate(-10 40 50)">THE</text>
+
+                    <!-- "ZN" letters -->
+                    <text x="80" y="120" font-family="Arial, sans-serif" font-size="90" font-weight="bold" fill="white" letter-spacing="5">ZN</text>
+
+                    <!-- Colorful swoosh -->
+                    <defs>
+                        <linearGradient id="swooshGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#ff6b35;stop-opacity:1" />
+                            <stop offset="25%" style="stop-color:#ffa500;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#ffeb3b;stop-opacity:1" />
+                            <stop offset="75%" style="stop-color:#4caf50;stop-opacity:1" />
+                            <stop offset="85%" style="stop-color:#00bfff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ff33ff;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 260 30 Q 320 20, 360 60 Q 380 100, 370 140 Q 360 170, 340 180"
+                          stroke="url(#swooshGradient)"
+                          stroke-width="12"
+                          fill="none"
+                          stroke-linecap="round"/>
+
+                    <!-- Cyan dots under ZN -->
+                    <circle cx="100" cy="145" r="4" fill="#00bfff"/>
+                    <circle cx="120" cy="145" r="4" fill="#00bfff"/>
+                    <circle cx="140" cy="145" r="4" fill="#00bfff"/>
+                    <circle cx="160" cy="145" r="4" fill="#00bfff"/>
+                    <circle cx="180" cy="145" r="4" fill="#00bfff"/>
+                    <circle cx="200" cy="145" r="4" fill="#00bfff"/>
+
+                    <!-- "PODCAST" text -->
+                    <text x="100" y="175" font-family="Arial, sans-serif" font-size="28" font-weight="300" fill="white" letter-spacing="8">PODCAST</text>
+                </svg>
+            </div>
+            <h1 style="margin-top: 20px;">The #ZNL Podcast</h1>
+            <p class="tagline">Leadership, Innovation & Digital Transformation</p>
+            <p class="subtitle">Hosted by Philip Weiss | Conversations with Europe's top communicators, thought leaders & innovators</p>
+            <p style="font-size: 1em; margin-top: 20px; opacity: 0.85;">Brought to you by <a href="https://znconsulting.com/" target="_blank" style="color: white; text-decoration: underline; font-weight: 600;">ZN - znconsulting.com</a></p>
+            <div class="cta-buttons">
+                <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="btn btn-primary" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    Watch on YouTube
+                </a>
+                <a href="https://open.spotify.com/show/0PNT7rzoEpnjbZSrlODg74" class="btn btn-secondary" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                    Listen on Spotify
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Episodes Section -->
+    <div class="container">
+        <h2 class="section-title">Latest Episodes</h2>
+
+        <div class="episodes-grid">
+            <!-- Episode 1: Paul Adamson -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 01</div>
+                    <h3 class="episode-guest">Paul Adamson</h3>
+                    <p class="guest-title">Founder & Editor of Encompass, Chairman of Forum Europe</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Evolution of EU Lobbying:</strong> How Brussels transformed from a small community into a crowded marketplace of influence</li>
+                        <li><strong>Media Landscape:</strong> The shift from traditional newsletters to Politico and current media fragmentation</li>
+                        <li><strong>Advice for Youth:</strong> Give back, avoid jargon, respect non-native English speakers</li>
+                        <li><strong>Current Trends:</strong> Draghi report, competitiveness, and patience in policy implementation</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 2: Matthias Lüfkens -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 02</div>
+                    <h3 class="episode-guest">Matthias Lüfkens</h3>
+                    <p class="guest-title">Founder of DigiTips, Pioneer in "Twiplomacy" (Digital Diplomacy)</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Digital Diplomacy:</strong> How world leaders and organizations use social media</li>
+                        <li><strong>Platform Strategies:</strong> Experimenting with TikTok, Snapchat, and BeReal at Interpol</li>
+                        <li><strong>AI in Communications:</strong> Using AI for captions, translations, and idea generation</li>
+                        <li><strong>Innovation Mindset:</strong> "Innovate, innovate, innovate" - don't fear new channels</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 3: Joanne Sweeney -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 03</div>
+                    <h3 class="episode-guest">Joanne Sweeney</h3>
+                    <p class="guest-title">CEO of Public Sector Marketing Institute, Author of The AI Playbook</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>AI in Public Sector:</strong> Why communicators must become AI-literate now</li>
+                        <li><strong>Custom AI Assistants:</strong> Building custom GPTs trained on domain expertise</li>
+                        <li><strong>Fear vs. Opportunity:</strong> Domain expertise + AI skills = the future of work</li>
+                        <li><strong>Disinformation:</strong> Dangers of deepfakes in elections and media literacy</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 4: Next Gen Influencers -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 04</div>
+                    <h3 class="episode-guest">The Next Gen Influencers</h3>
+                    <p class="guest-title">Panel: Annelies Coessens, Kira (Chiara Gerngrosz), Klaudia Wozniak</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Authenticity:</strong> Using personal voices to make complex EU topics relatable</li>
+                        <li><strong>Dealing with Negativity:</strong> Handling trolls and protecting mental health</li>
+                        <li><strong>Getting Started:</strong> "Don't overthink it" - just start posting</li>
+                        <li><strong>Small Audiences:</strong> Even small, engaged audiences create impact</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 5: Catherine Ray -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 05</div>
+                    <h3 class="episode-guest">Catherine Ray</h3>
+                    <p class="guest-title">Former EC Spokesperson, Host of "À quoi tu sers ?" Podcast</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Humanizing the EU:</strong> Moving from official "lines to take" to real human stories</li>
+                        <li><strong>Institutional Comms:</strong> Why technical communication needs emotion and storytelling</li>
+                        <li><strong>The Brussels Bubble:</strong> EU resilience despite constant crises</li>
+                        <li><strong>New Narrative:</strong> Connecting EU policy to citizens' daily lives</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 6: Mark Dober -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 06</div>
+                    <h3 class="episode-guest">Mark Dober</h3>
+                    <p class="guest-title">Founder of Dober Partners, Publisher of Best in Brussels</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Job Market Trends:</strong> Massive surge in AI adoption (40% to 80% in one year)</li>
+                        <li><strong>Political Landscape:</strong> Impact of US elections and far-right on EU lobbying</li>
+                        <li><strong>Career Advice:</strong> Work hard in your 20s to build a foundation</li>
+                        <li><strong>Networking:</strong> Connect in the real world, not just online</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 7: Neville Hobson -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 07</div>
+                    <h3 class="episode-guest">Neville Hobson</h3>
+                    <p class="guest-title">Digital Communication Strategist, Co-host of For Immediate Release</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Communication Chaos:</strong> Truth under attack, platform fragmentation, AI noise</li>
+                        <li><strong>Platform Shifts:</strong> Decline of X (Twitter), rise of LinkedIn, Threads, Bluesky</li>
+                        <li><strong>AI & Ethics:</strong> Human role in ethical judgment, strategy, and verification</li>
+                        <li><strong>Personal Brand:</strong> Build your brand, stay curious, understand AI ethics</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 8: Sevinç Kader -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 08</div>
+                    <h3 class="episode-guest">Sevinç Kader</h3>
+                    <p class="guest-title">CEO of Forward 1990, Founder of European AI Hub</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>True Leadership:</strong> Taking people where they couldn't go alone</li>
+                        <li><strong>Social Media & Democracy:</strong> Impact from Obama to Trump on politics</li>
+                        <li><strong>EU Competitiveness:</strong> Too much regulation, not enough innovation focus</li>
+                        <li><strong>Global Race:</strong> Risk of EU falling behind US and China in tech</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 9: Geraint Edwards -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 09</div>
+                    <h3 class="episode-guest">Geraint Edwards</h3>
+                    <p class="guest-title">Head of Global Markets at FiscalNote</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Tech in Public Affairs:</strong> Evolution from manual tracking to digital platforms</li>
+                        <li><strong>AI Impact:</strong> Standardizing data extraction, shifting human value to strategy</li>
+                        <li><strong>Critical Skills:</strong> Master EU procedures and embrace technology</li>
+                        <li><strong>Future of Work:</strong> High-level analysis becomes the competitive advantage</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 10: Gökşen Çalışkan -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 10</div>
+                    <h3 class="episode-guest">Gökşen Çalışkan</h3>
+                    <p class="guest-title">Senior B2B Advisor at Euractiv, Former Journalist</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Journalism vs. Business:</strong> Financial pressures on media and career transition</li>
+                        <li><strong>Brussels Life:</strong> Finding home in an international community</li>
+                        <li><strong>Future of Media:</strong> Post-social, post-search era requires diversification</li>
+                        <li><strong>Direct Relationships:</strong> Building audience connections through newsletters</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 11: Andrew Manasseh -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 11</div>
+                    <h3 class="episode-guest">Andrew Manasseh</h3>
+                    <p class="guest-title">Founder of Communicating Europe, Former British Council Official</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Soft Skills Matter:</strong> Relationship building, negotiation, public speaking are critical</li>
+                        <li><strong>Training in AI Era:</strong> AI drafts, but humans need thinking structure training</li>
+                        <li><strong>Brussels Relationship Business:</strong> Success depends on human connections</li>
+                        <li><strong>Entrepreneurship:</strong> Resilience is key in Brussels business environment</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+
+            <!-- Episode 12: Sevim Aktas -->
+            <div class="episode-card">
+                <div class="episode-header">
+                    <div class="episode-number">EPISODE 12</div>
+                    <h3 class="episode-guest">Sevim Aktas</h3>
+                    <p class="guest-title">EU Policy Officer, Creator of Inside EU Climate & Careers</p>
+                </div>
+                <div class="episode-body">
+                    <h4>Key Topics:</h4>
+                    <ul>
+                        <li><strong>Instagram for Policy:</strong> Using visuals to break down complex climate policies</li>
+                        <li><strong>EU Influencer Masterclass:</strong> Training aspiring communicators to overcome fear</li>
+                        <li><strong>Key Advice:</strong> "No one really cares" - don't let fear of judgment stop you</li>
+                        <li><strong>Just Start:</strong> Experiment and learn by doing, not overthinking</li>
+                    </ul>
+                    <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="watch-btn" target="_blank">Watch Episode →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Section -->
+    <div class="social-section">
+        <div class="container">
+            <h2>Listen & Subscribe</h2>
+            <p style="font-size: 1.2em; margin-bottom: 20px;">Stay #OneStepAhead with insights from Europe's top communicators and innovators</p>
+            <div class="social-links">
+                <a href="https://www.youtube.com/playlist?list=PL7KVoANg5SVu_4fD9069wtKOQOu8iUD-3" class="social-link" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                </a>
+                <a href="https://open.spotify.com/show/0PNT7rzoEpnjbZSrlODg74" class="social-link" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                    Spotify
+                </a>
+                <a href="https://znconsulting.com/" class="social-link" target="_blank">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    ZN Consulting
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p style="margin-bottom: 15px;"><strong>The #ZNL Podcast</strong> - Hosted by Philip Weiss</p>
+            <p>Exploring digital trends, innovative ideas, emerging tech, and the politics shaping our world</p>
+            <p style="margin-top: 20px;">© 2026 <a href="https://znconsulting.com/" target="_blank">ZN Consulting</a> | All rights reserved</p>
+        </div>
+    </footer>
+</body>
+</html>
