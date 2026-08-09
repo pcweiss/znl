@@ -163,7 +163,7 @@
     .bunny {
         position: absolute;
         left: 0; top: 0;
-        width: 150px; height: 150px;
+        width: 190px; height: 129px;
         will-change: transform;
         transform-origin: 50% 100%;
         filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.22));
@@ -172,24 +172,25 @@
 
     .bunny-shadow {
         position: absolute;
-        width: 108px; height: 18px;
+        width: 150px; height: 18px;
         border-radius: 50%;
         background: rgba(0, 0, 0, 0.18);
         filter: blur(3px);
         will-change: transform;
     }
 
-    #earL { transform-origin: 88px 66px; }
-    #earR { transform-origin: 112px 70px; }
+    #earL { transform-origin: 226px 62px; }
+    #earR { transform-origin: 250px 62px; }
     .bunny[data-mood="happy"] #earL { animation: earWiggleL 0.55s ease-in-out infinite alternate; }
     .bunny[data-mood="happy"] #earR { animation: earWiggleR 0.55s ease-in-out infinite alternate; }
-    .bunny[data-mood="sad"]   #earL { transform: rotate(26deg) translateY(6px); }
-    .bunny[data-mood="sad"]   #earR { transform: rotate(-22deg) translateY(6px); }
-    .bunny[data-mood="tired"] #earL { transform: rotate(18deg); animation: droop 2.4s ease-in-out infinite alternate; }
-    .bunny[data-mood="tired"] #earR { transform: rotate(-14deg); animation: droop 2.4s ease-in-out infinite alternate; }
-    @keyframes earWiggleL { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
-    @keyframes earWiggleR { from { transform: rotate(5deg); }  to { transform: rotate(-6deg); } }
-    @keyframes droop { to { transform: rotate(30deg) translateY(8px); } }
+    /* she faces right, so folded-back ears rotate anticlockwise */
+    .bunny[data-mood="sad"]   #earL { transform: rotate(-32deg) translateY(4px); }
+    .bunny[data-mood="sad"]   #earR { transform: rotate(-26deg) translateY(4px); }
+    .bunny[data-mood="tired"] #earL { animation: droop 2.4s ease-in-out infinite alternate; }
+    .bunny[data-mood="tired"] #earR { animation: droop 2.4s ease-in-out infinite alternate; }
+    @keyframes earWiggleL { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+    @keyframes earWiggleR { from { transform: rotate(4deg); }  to { transform: rotate(-6deg); } }
+    @keyframes droop { from { transform: rotate(-16deg); } to { transform: rotate(-30deg) translateY(6px); } }
 
     #zzz { opacity: 0; }
     .bunny[data-mood="tired"] #zzz { opacity: 1; }
@@ -292,7 +293,8 @@
     @media (max-width: 560px) {
         .stat .value { font-size: 18px; }
         .stat .label { font-size: 9px; letter-spacing: 1.2px; }
-        .bunny { width: 120px; height: 120px; }
+        .bunny { width: 150px; height: 102px; }
+        .bunny-shadow { width: 118px; }
         .item { width: 44px; height: 44px; }
         .hud { gap: 8px 10px; padding: 9px 11px; }
         .hearts { font-size: 15px; letter-spacing: 1px; }
@@ -338,89 +340,86 @@
 
         <!-- ---------- The bunny ---------- -->
         <div class="bunny" id="bunny" data-mood="idle">
-            <svg viewBox="0 0 200 210" aria-label="Low-poly bunny">
-                <!-- tail -->
-                <polygon points="46,158 62,150 70,164 56,174" fill="#FFF7E8"/>
-                <polygon points="62,150 70,164 56,174 58,164" fill="#E7D2A6"/>
+            <svg viewBox="0 0 280 190" aria-label="Low-poly bunny, side view">
+                <!-- ===== tail ===== -->
+                <polygon points="18,104 32,92 46,100 42,118 24,118" fill="#FBF3E2"/>
+                <polygon points="32,92 46,100 42,118 34,112" fill="#EADCC0"/>
 
-                <!-- body -->
-                <polygon points="66,158 82,136 120,136 134,158 138,182 118,194 80,194 62,182" fill="#F2CC90"/>
-                <polygon points="120,136 134,158 138,182 118,194 102,194 106,152" fill="#E0B173"/>
-                <!-- front paws -->
-                <polygon points="78,172 92,170 96,186 80,188" fill="#FFFDF6"/>
-                <polygon points="106,170 120,172 120,188 104,186" fill="#FFFDF6"/>
+                <!-- ===== far legs (behind the body) ===== -->
+                <polygon points="176,118 192,118 194,158 178,158" fill="#E8D9BC"/>
+                <polygon points="172,155 202,153 204,166 170,168" fill="#E8D9BC"/>
+                <polygon points="86,110 104,104 110,146 90,148" fill="#E8D9BC"/>
 
-                <!-- hind feet -->
-                <polygon points="58,184 82,180 88,195 62,198" fill="#FFF7E8"/>
-                <polygon points="116,180 140,184 138,198 112,195" fill="#FFF7E8"/>
-                <polygon points="58,184 62,198 88,195 86,191 64,191" fill="#E7D2A6"/>
-                <polygon points="116,180 112,195 138,198 137,193 118,191" fill="#E7D2A6"/>
+                <!-- ===== body: the long faceted box ===== -->
+                <polygon points="56,78 78,62 150,58 182,70 192,100 186,128 166,144 72,146 48,128 42,98" fill="#E4C193"/>
+                <polygon points="56,78 78,62 150,58 182,70 176,84 62,90" fill="#EFD4A9"/>
+                <polygon points="46,104 190,100 188,118 46,120" fill="#DDBA8C"/>
+                <polygon points="48,120 188,116 180,140 72,146 52,134" fill="#F7EEDC"/>
+                <polygon points="42,96 60,80 62,142 48,126" fill="#F7EEDC"/>
+                <polygon points="42,96 60,80 60,96 44,104" fill="#EADCC0"/>
 
-                <!-- spiky fur ruff, tucked behind the head -->
-                <polygon fill="#F2CC90" points="158,102 145.7,116.8 146.9,136.1 128.2,140.8 117.9,157.2 100,150 82.1,157.2 71.8,140.8 53.1,136.1 54.3,116.8 42,102 54.3,87.2 53.1,67.9 71.8,63.2 82.1,46.8 100,54 117.9,46.8 128.2,63.2 146.9,67.9 145.7,87.2"/>
-                <polygon fill="#E0B173" points="158,102 145.7,116.8 146.9,136.1 128.2,140.8 117.9,157.2 100,150 100,54 117.9,46.8 128.2,63.2 146.9,67.9 145.7,87.2"/>
+                <!-- ===== near legs ===== -->
+                <polygon points="78,104 100,96 118,110 120,136 104,150 82,146 70,126" fill="#FBF3E2"/>
+                <polygon points="100,96 118,110 120,136 104,150 100,120" fill="#EFE3CB"/>
+                <polygon points="74,148 112,146 116,164 72,166" fill="#FBF3E2"/>
+                <polygon points="74,148 72,166 116,164 114,158 78,158" fill="#EFE3CB"/>
+                <polygon points="150,116 172,114 178,140 174,158 152,158 146,134" fill="#FBF3E2"/>
+                <polygon points="172,114 178,140 174,158 164,158 166,120" fill="#EFE3CB"/>
+                <polygon points="144,156 182,154 184,168 142,168" fill="#FBF3E2"/>
+                <polygon points="144,156 142,168 184,168 183,161 148,162" fill="#EFE3CB"/>
 
-                <!-- ears -->
-                <g id="earL">
-                    <polygon points="68,14 84,4 96,62 80,72" fill="#FFF7E8"/>
-                    <polygon points="84,4 96,62 88,66 80,10" fill="#E7D2A6"/>
-                    <polygon points="76,24 85,18 90,58 82,64" fill="#E89AA0"/>
-                </g>
+                <!-- ===== spiky fur ruff around the face ===== -->
+                <polygon fill="#EDC896" points="211,28 200,44 186,31 182,51 164,45 168,64 149,66 161,81 144,91 161,100 150,116 169,118 165,137 184,130 188,149 202,136 214,152 221,134 246,124 246,58"/>
+                <polygon fill="#DFB57E" points="211,28 200,44 186,31 182,51 164,45 168,64 149,66 161,81 144,91 161,100 150,116 169,118 165,137 184,130 188,149 202,136 214,152 221,134 206,90"/>
+
+                <!-- ===== ears ===== -->
                 <g id="earR">
-                    <polygon points="108,6 124,18 120,74 104,66" fill="#FFF7E8"/>
-                    <polygon points="124,18 120,74 113,70 116,12" fill="#E7D2A6"/>
-                    <polygon points="112,22 120,30 116,64 108,58" fill="#E89AA0"/>
+                    <polygon points="248,14 262,24 256,66 242,60" fill="#EFE0C4"/>
+                    <polygon points="262,24 256,66 249,63 253,20" fill="#DECDAB"/>
+                </g>
+                <g id="earL">
+                    <polygon points="230,6 244,22 240,50 234,68 216,62 216,28" fill="#FBF3E2"/>
+                    <polygon points="244,22 240,50 234,68 231,58 238,26" fill="#EADCC0"/>
+                    <polygon points="230,16 238,27 235,48 230,60 223,56 223,30" fill="#E89AA0"/>
                 </g>
 
-                <!-- head -->
-                <polygon points="62,100 70,74 88,60 114,60 132,74 138,100 130,124 110,138 90,138 70,124" fill="#FFF7E8"/>
-                <polygon points="114,60 132,74 138,100 130,124 110,138 106,60" fill="#F6E7C6"/>
-                <!-- muzzle -->
-                <polygon points="82,112 100,105 118,112 116,130 100,140 84,130" fill="#FFFDF6"/>
-                <!-- nose -->
-                <polygon points="93,114 107,114 100,123" fill="#E89AA0"/>
+                <!-- ===== head ===== -->
+                <polygon points="182,84 196,60 218,48 240,52 256,70 260,92 252,112 232,126 206,124 186,108" fill="#FBF3E2"/>
+                <polygon points="240,52 256,70 260,92 252,112 232,126 228,58" fill="#EFE3CB"/>
+                <polygon points="230,86 256,82 264,96 250,116 232,112" fill="#FFFDF6"/>
+                <polygon points="252,88 265,91 256,99" fill="#E89AA0"/>
 
                 <!-- ===== faces ===== -->
                 <g id="face-idle" class="face">
-                    <ellipse cx="84" cy="98" rx="4.8" ry="5.6" fill="#4A3B2A"/>
-                    <ellipse cx="116" cy="98" rx="4.8" ry="5.6" fill="#4A3B2A"/>
-                    <circle cx="85.8" cy="96" r="1.6" fill="#fff"/>
-                    <circle cx="117.8" cy="96" r="1.6" fill="#fff"/>
-                    <path d="M92 127 q8 6 16 0" stroke="#4A3B2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <circle cx="222" cy="82" r="7.2" fill="#2E2A24"/>
+                    <circle cx="224.6" cy="79.4" r="2.3" fill="#fff"/>
+                    <path d="M243 104 q5 5 10 0" stroke="#4A3B2A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
                 </g>
 
                 <g id="face-happy" class="face">
-                    <path d="M77 100 q7 -12 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-                    <path d="M109 100 q7 -12 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-                    <path d="M90 126 q10 15 20 0 z" fill="#C4676B"/>
-                    <ellipse cx="74" cy="112" rx="7.5" ry="4.6" fill="#F3B6B6" opacity="0.85"/>
-                    <ellipse cx="126" cy="112" rx="7.5" ry="4.6" fill="#F3B6B6" opacity="0.85"/>
+                    <path d="M214 84 q8 -13 15 -1" stroke="#2E2A24" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                    <path d="M241 100 q7 13 13 -1 z" fill="#C4676B"/>
+                    <ellipse cx="209" cy="99" rx="8.5" ry="5" fill="#F3B6B6" opacity="0.85"/>
                 </g>
 
                 <g id="face-sad" class="face">
-                    <ellipse cx="84" cy="101" rx="4.6" ry="5.4" fill="#4A3B2A"/>
-                    <ellipse cx="116" cy="101" rx="4.6" ry="5.4" fill="#4A3B2A"/>
-                    <circle cx="85.8" cy="99" r="1.5" fill="#fff"/>
-                    <circle cx="117.8" cy="99" r="1.5" fill="#fff"/>
-                    <!-- inner ends lifted = worried, not angry -->
-                    <path d="M75 94 l14 -5"  stroke="#4A3B2A" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M125 94 l-14 -5" stroke="#4A3B2A" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M92 133 q8 -8 16 0" stroke="#4A3B2A" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-                    <g id="tear"><polygon points="78,107 82,113 78,119 74,113" fill="#7FC7F0"/></g>
+                    <circle cx="222" cy="86" r="6.8" fill="#2E2A24"/>
+                    <circle cx="224.4" cy="83.6" r="2.1" fill="#fff"/>
+                    <path d="M212 78 l14 -5" stroke="#4A3B2A" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M243 111 q5 -5 10 -1" stroke="#4A3B2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                    <g id="tear"><polygon points="216,95 220,101 216,107 212,101" fill="#7FC7F0"/></g>
                 </g>
 
                 <g id="face-tired" class="face">
-                    <path d="M77 96  q7 10 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-                    <path d="M109 96 q7 10 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-                    <ellipse cx="100" cy="131" rx="4.6" ry="6" fill="#C4676B"/>
-                    <ellipse cx="74" cy="113" rx="7" ry="4.2" fill="#D9B7D6" opacity="0.7"/>
-                    <ellipse cx="126" cy="113" rx="7" ry="4.2" fill="#D9B7D6" opacity="0.7"/>
+                    <path d="M214 81 q8 11 15 -1" stroke="#2E2A24" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="247" cy="106" rx="4.2" ry="5.4" fill="#C4676B"/>
+                    <ellipse cx="209" cy="100" rx="8" ry="4.6" fill="#D9B7D6" opacity="0.7"/>
                 </g>
 
                 <g id="zzz" fill="#4A3B2A" font-family="Trebuchet MS, sans-serif" font-weight="bold">
-                    <text x="134" y="56" font-size="16">z</text>
-                    <text x="143" y="42" font-size="20">Z</text>
-                    <text x="153" y="26" font-size="24">Z</text>
+                    <text x="258" y="44" font-size="16">z</text>
+                    <text x="267" y="30" font-size="20">Z</text>
+                    <text x="277" y="14" font-size="24">Z</text>
                 </g>
             </svg>
         </div>
@@ -537,6 +536,8 @@
        Tuning
     ---------------------------------------------------------------- */
     const GROUND_H      = 86;    // grass strip height
+    const FOOT_RATIO    = 0.884; // where her drawn feet sit inside the sprite box
+    const HEAD_BIAS     = 0.18;  // how far the catch zone leans toward her head
     const MAX_ENERGY    = 100;
     const SLEEP_GRACE   = 5;     // seconds at zero energy before she nods off
     const START_LIVES   = 3;
@@ -555,7 +556,7 @@
     /* ---------------------------------------------------------------
        State
     ---------------------------------------------------------------- */
-    let W = 0, H = 0, bunnyW = 150, bunnyH = 150;
+    let W = 0, H = 0, bunnyW = 190, bunnyH = 129, shadowW = 150, facing = 1;
     let running = false, paused = false, over = false;
     let items = [], keys = {}, pointerX = null;
     let bunnyX = 0, bunnyVX = 0, lastTime = 0, spawnTimer = 0, cloudT = 0, animT = 0;
@@ -575,7 +576,8 @@
         H = r.height;
         bunnyW = bunny.offsetWidth;
         bunnyH = bunny.offsetHeight;
-        bunnyX = clamp(bunnyX || W / 2, bunnyW / 2, W - bunnyW / 2);
+        shadowW = bunnyShadow.offsetWidth;
+        bunnyX = clamp(bunnyX || W / 2, bunnyW * 0.4, W - bunnyW * 0.4);
         placeBunny(0);
     }
     window.addEventListener('resize', measure);
@@ -786,13 +788,14 @@
        Catching
     ---------------------------------------------------------------- */
     function catchZone() {
-        const feetY = H - GROUND_H + 12;          // where she stands
-        const topY  = feetY - bunnyH;             // top of her ears
+        const topY = bunnyTop();
+        // she catches with her head, so the zone leans the way she is facing
+        const cx = bunnyX + facing * bunnyW * HEAD_BIAS;
         return {
-            left:  bunnyX - bunnyW * 0.34,
-            right: bunnyX + bunnyW * 0.34,
-            top:   topY + bunnyH * 0.22,          // mouth / head band
-            bottom: topY + bunnyH * 0.72
+            left:  cx - bunnyW * 0.32,
+            right: cx + bunnyW * 0.32,
+            top:   topY + bunnyH * 0.14,
+            bottom: topY + bunnyH * 0.80
         };
     }
 
@@ -838,8 +841,11 @@
     /* ---------------------------------------------------------------
        Rendering the bunny
     ---------------------------------------------------------------- */
+    // top of the sprite box, so her drawn feet land on the grass
+    function bunnyTop() { return (H - GROUND_H + 12) - bunnyH * FOOT_RATIO; }
+
     function placeBunny(t) {
-        const feetY = H - GROUND_H + 12;
+        const topY = bunnyTop();
         let bob = 0, tilt = 0, squash = 1;
 
         if (mood === 'happy')      { bob = Math.abs(Math.sin(t * 9)) * -14; squash = 1 + Math.sin(t * 9) * 0.03; }
@@ -847,15 +853,16 @@
         else if (mood === 'sad')   { bob = 2; tilt = 0; squash = 0.97; }
         else                       { bob = Math.sin(t * 3) * 2; }
 
-        tilt += clamp(bunnyVX / 120, -8, 8);   // lean into the run
+        // lean into the run; mirrored again by scaleX when she faces left
+        tilt = facing * (tilt + clamp(bunnyVX / 120, -8, 8));
 
         bunny.style.transform =
-            'translate3d(' + (bunnyX - bunnyW / 2) + 'px,' + (feetY - bunnyH + bob) + 'px,0)' +
-            ' rotate(' + tilt + 'deg) scaleY(' + squash + ')';
+            'translate3d(' + (bunnyX - bunnyW / 2) + 'px,' + (topY + bob) + 'px,0)' +
+            ' rotate(' + tilt + 'deg) scale(' + facing + ',' + squash + ')';
 
         const shadowScale = 1 + bob / 60;
         bunnyShadow.style.transform =
-            'translate3d(' + (bunnyX - 54) + 'px,' + (feetY - 14) + 'px,0) scale(' + shadowScale + ')';
+            'translate3d(' + (bunnyX - shadowW / 2) + 'px,' + (H - GROUND_H + 2) + 'px,0) scale(' + shadowScale + ')';
     }
 
     /* ---------------------------------------------------------------
@@ -869,26 +876,31 @@
 
         /* --- bunny movement --- */
         const speed = BASE_SPEED * (mood === 'tired' ? 0.5 : mood === 'sad' ? 0.85 : 1);
-        let target = null;
-        if (pointerX !== null) target = pointerX;
-
+        // aim her head — not her middle — at the pointer, since that is where she eats
         let dir = 0;
         if (keys.left)  dir -= 1;
         if (keys.right) dir += 1;
 
         if (dir !== 0) {
             pointerX = null;
+            facing = dir;
             bunnyVX = dir * speed;
             bunnyX += bunnyVX * dt;
-        } else if (target !== null) {
-            const diff = target - bunnyX;
+        } else if (pointerX !== null) {
+            // She eats with her head, so the pointer aims her head, not her middle.
+            // Turning moves the head, so only turn on a committed run — otherwise a
+            // parked bunny would flip-flop around the pointer forever.
+            const rough = pointerX - facing * bunnyW * HEAD_BIAS - bunnyX;
+            if (Math.abs(rough) > bunnyW * 0.45) facing = rough > 0 ? 1 : -1;
+
+            const diff = pointerX - facing * bunnyW * HEAD_BIAS - bunnyX;
             const step = clamp(diff, -speed * dt, speed * dt);
             bunnyVX = step / dt;
             bunnyX += step;
         } else {
             bunnyVX = 0;
         }
-        bunnyX = clamp(bunnyX, bunnyW / 2, W - bunnyW / 2);
+        bunnyX = clamp(bunnyX, bunnyW * 0.4, W - bunnyW * 0.4);
 
         /* --- energy drain --- */
         energy = clamp(energy - (2.6 + level * 0.35) * dt, 0, MAX_ENERGY);
