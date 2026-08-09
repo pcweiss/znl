@@ -291,8 +291,16 @@
 
     @media (max-width: 560px) {
         .stat .value { font-size: 18px; }
+        .stat .label { font-size: 9px; letter-spacing: 1.2px; }
         .bunny { width: 120px; height: 120px; }
         .item { width: 44px; height: 44px; }
+        .hud { gap: 8px 10px; padding: 9px 11px; }
+        .hearts { font-size: 15px; letter-spacing: 1px; }
+        .icon-btn { width: 32px; height: 32px; font-size: 15px; }
+        /* second row: mood chip + energy bar, everything else stays on row one */
+        .mood-chip { font-size: 10px; padding: 5px 9px; order: 8; }
+        .energy-wrap { order: 9; flex: 1 1 55%; min-width: 0; }
+        .arena { height: min(600px, 62vh); }
     }
 </style>
 </head>
