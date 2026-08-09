@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Salad Rush — Feed the Bunny</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+        --cream-1: #FFF7E8;
+        --cream-2: #F6E7C6;
+        --cream-3: #E7D2A6;
+        --tan-1:   #F2CC90;
+        --tan-2:   #E0B173;
+        --tan-3:   #C99458;
+        --pink:    #E89AA0;
+        --ink:     #4A3B2A;
+        --leaf-1:  #8FD46A;
+        --leaf-2:  #6BB84A;
+        --leaf-3:  #4E9636;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+        font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 30% 10%, #2b4a6b 0%, #14243a 55%, #0b1626 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow: hidden;
+    }
+
+    .shell {
+        width: min(920px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    /* ---------- HUD ---------- */
+    .hud {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        border-radius: 16px;
+        padding: 10px 14px;
+        backdrop-filter: blur(6px);
+    }
+
+    .stat { display: flex; flex-direction: column; line-height: 1.15; }
+    .stat .label { font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; opacity: 0.6; }
+    .stat .value { font-size: 22px; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+    #combo { color: #FFD469; }
+    #combo.hidden { visibility: hidden; }
+
+    .hearts { font-size: 20px; letter-spacing: 3px; }
+    .heart.gone { opacity: 0.22; filter: grayscale(1); }
+
+    .energy-wrap { flex: 1 1 160px; min-width: 140px; }
+    .energy-track {
+        height: 14px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .energy-fill {
+        height: 100%;
+        width: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #6BB84A, #A6E06B);
+        transition: width 0.12s linear, background 0.3s ease;
+    }
+    .energy-fill.mid  { background: linear-gradient(90deg, #E0A03C, #FFD469); }
+    .energy-fill.low  { background: linear-gradient(90deg, #C4453C, #F27A6E); }
+
+    .mood-chip {
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        white-space: nowrap;
+    }
+    .mood-chip[data-mood="happy"] { background: rgba(140, 214, 106, 0.28); color: #C8F5A8; }
+    .mood-chip[data-mood="sad"]   { background: rgba(110, 160, 230, 0.28); color: #BBD6FF; }
+    .mood-chip[data-mood="tired"] { background: rgba(190, 150, 235, 0.28); color: #DFC9FF; }
+
+    .icon-btn {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-radius: 10px;
+        width: 38px; height: 38px;
+        font-size: 17px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* ---------- Arena ---------- */
+    .arena {
+        position: relative;
+        height: min(600px, 68vh);
+        min-height: 380px;
+        border-radius: 22px;
+        overflow: hidden;
+        background: linear-gradient(#8FD3F4 0%, #BFE9F7 45%, #E8F6DF 72%);
+        box-shadow: 0 26px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+        touch-action: none;
+        cursor: none;
+    }
+
+    .sun {
+        position: absolute; top: 34px; right: 52px;
+        width: 62px; height: 62px; border-radius: 50%;
+        background: radial-gradient(circle, #FFF3B0 0%, #FFD86B 65%, rgba(255, 216, 107, 0) 71%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { transform: scale(1.08); } }
+
+    .cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 999px;
+        filter: blur(0.3px);
+    }
+    .cloud::before, .cloud::after {
+        content: ''; position: absolute; background: inherit; border-radius: 999px;
+    }
+    .cloud::before { width: 58%; height: 150%; left: 8%;  top: -62%; }
+    .cloud::after  { width: 44%; height: 128%; right: 10%; top: -44%; }
+
+    .hill {
+        position: absolute; bottom: 84px; border-radius: 50% 50% 0 0;
+    }
+    .hill.a { left: -8%;  width: 62%; height: 120px; background: #A9DE8C; }
+    .hill.b { right: -6%; width: 54%; height: 92px;  background: #93D177; }
+
+    .ground {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 86px;
+        background: linear-gradient(#7EC65C 0%, #5FA843 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.3);
+    }
+    .ground::before {
+        content: ''; position: absolute; top: -7px; left: 0; right: 0; height: 10px;
+        background: repeating-linear-gradient(90deg, #7EC65C 0 7px, transparent 7px 15px);
+        clip-path: polygon(0 100%, 2% 0, 4% 100%, 6% 10%, 8% 100%, 100% 100%);
+        opacity: 0.9;
+    }
+
+    /* ---------- Bunny ---------- */
+    .bunny {
+        position: absolute;
+        left: 0; top: 0;
+        width: 150px; height: 150px;
+        will-change: transform;
+        transform-origin: 50% 100%;
+        filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.22));
+    }
+    .bunny svg { width: 100%; height: 100%; overflow: visible; }
+
+    .bunny-shadow {
+        position: absolute;
+        width: 108px; height: 18px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.18);
+        filter: blur(3px);
+        will-change: transform;
+    }
+
+    #earL { transform-origin: 88px 66px; }
+    #earR { transform-origin: 112px 70px; }
+    .bunny[data-mood="happy"] #earL { animation: earWiggleL 0.55s ease-in-out infinite alternate; }
+    .bunny[data-mood="happy"] #earR { animation: earWiggleR 0.55s ease-in-out infinite alternate; }
+    .bunny[data-mood="sad"]   #earL { transform: rotate(26deg) translateY(6px); }
+    .bunny[data-mood="sad"]   #earR { transform: rotate(-22deg) translateY(6px); }
+    .bunny[data-mood="tired"] #earL { transform: rotate(18deg); animation: droop 2.4s ease-in-out infinite alternate; }
+    .bunny[data-mood="tired"] #earR { transform: rotate(-14deg); animation: droop 2.4s ease-in-out infinite alternate; }
+    @keyframes earWiggleL { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+    @keyframes earWiggleR { from { transform: rotate(5deg); }  to { transform: rotate(-6deg); } }
+    @keyframes droop { to { transform: rotate(30deg) translateY(8px); } }
+
+    #zzz { opacity: 0; }
+    .bunny[data-mood="tired"] #zzz { opacity: 1; }
+    #zzz text { animation: floatZ 2.2s ease-in-out infinite; }
+    #zzz text:nth-child(2) { animation-delay: 0.7s; }
+    #zzz text:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes floatZ {
+        0%   { opacity: 0; transform: translate(0, 6px) scale(0.7); }
+        30%  { opacity: 1; }
+        100% { opacity: 0; transform: translate(14px, -26px) scale(1.15); }
+    }
+
+    #tear { opacity: 0; }
+    .bunny[data-mood="sad"] #tear { opacity: 1; animation: teardrop 1.4s ease-in infinite; }
+    @keyframes teardrop {
+        0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+        25%  { opacity: 1; transform: translateY(0) scale(1); }
+        100% { opacity: 0; transform: translateY(30px) scale(0.85); }
+    }
+
+    /* ---------- Falling items ---------- */
+    .item {
+        position: absolute; left: 0; top: 0;
+        width: 54px; height: 54px;
+        will-change: transform;
+        filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.18));
+    }
+    .item svg { width: 100%; height: 100%; }
+    .item.golden { filter: drop-shadow(0 0 10px rgba(255, 215, 100, 0.95)); }
+
+    /* ---------- Floating text & specks ---------- */
+    .pop {
+        position: absolute;
+        font-weight: bold;
+        font-size: 20px;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+        pointer-events: none;
+        animation: popUp 0.8s ease-out forwards;
+        white-space: nowrap;
+    }
+    @keyframes popUp {
+        0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+        20%  { opacity: 1; transform: translate(-50%, -12px) scale(1.15); }
+        100% { opacity: 0; transform: translate(-50%, -52px) scale(1); }
+    }
+
+    .speck {
+        position: absolute; width: 9px; height: 9px; border-radius: 2px;
+        pointer-events: none;
+        animation: speckFly 0.65s ease-out forwards;
+    }
+    @keyframes speckFly {
+        from { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(220deg); }
+    }
+
+    /* ---------- Overlays ---------- */
+    .overlay {
+        position: absolute; inset: 0;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 14px;
+        text-align: center;
+        padding: 24px;
+        background: rgba(10, 22, 40, 0.72);
+        backdrop-filter: blur(4px);
+        z-index: 20;
+        cursor: pointer;
+    }
+    .overlay.hidden { display: none; }
+    .overlay h1 { font-size: clamp(26px, 5vw, 42px); letter-spacing: 1px; }
+    .overlay h2 { font-size: clamp(22px, 4vw, 32px); }
+    .overlay p  { max-width: 460px; opacity: 0.9; line-height: 1.5; font-size: 15px; }
+
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+    .legend div { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+    .legend svg { width: 30px; height: 30px; }
+
+    .btn {
+        margin-top: 6px;
+        border: none;
+        border-radius: 999px;
+        padding: 14px 34px;
+        font-size: 17px;
+        font-weight: bold;
+        font-family: inherit;
+        cursor: pointer;
+        color: #23331b;
+        background: linear-gradient(180deg, #C8F5A8, #7EC65C);
+        box-shadow: 0 8px 0 #4E9636, 0 14px 26px rgba(0, 0, 0, 0.35);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #4E9636, 0 8px 16px rgba(0, 0, 0, 0.35); }
+
+    .final { display: flex; gap: 26px; margin-top: 2px; }
+    .final .stat { align-items: center; }
+    .hint { font-size: 12px; opacity: 0.6; letter-spacing: 0.6px; }
+    .footer { text-align: center; font-size: 12px; opacity: 0.5; }
+
+    @media (max-width: 560px) {
+        .stat .value { font-size: 18px; }
+        .bunny { width: 120px; height: 120px; }
+        .item { width: 44px; height: 44px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="shell">
+    <!-- ================= HUD ================= -->
+    <div class="hud">
+        <div class="stat"><span class="label">Score</span><span class="value" id="score">0</span></div>
+        <div class="stat"><span class="label">Best</span><span class="value" id="best">0</span></div>
+        <div class="stat hidden" id="combo"><span class="label">Combo</span><span class="value" id="comboValue">x1</span></div>
+        <div class="stat">
+            <span class="label">Lives</span>
+            <span class="value hearts" id="hearts"></span>
+        </div>
+        <div class="stat energy-wrap">
+            <span class="label">Energy</span>
+            <div class="energy-track"><div class="energy-fill" id="energyFill"></div></div>
+        </div>
+        <div class="mood-chip" id="moodChip" data-mood="idle">Ready</div>
+        <button class="icon-btn" id="soundBtn" title="Sound on/off">🔊</button>
+        <button class="icon-btn" id="pauseBtn" title="Pause (P)">⏸</button>
+    </div>
+
+    <!-- ================= ARENA ================= -->
+    <div class="arena" id="arena">
+        <div class="sun"></div>
+        <div class="cloud" id="cloud1" style="width:96px;height:26px;top:56px;"></div>
+        <div class="cloud" id="cloud2" style="width:74px;height:20px;top:110px;opacity:.7;"></div>
+        <div class="hill a"></div>
+        <div class="hill b"></div>
+        <div class="ground"></div>
+
+        <div class="bunny-shadow" id="bunnyShadow"></div>
+
+        <!-- ---------- The bunny ---------- -->
+        <div class="bunny" id="bunny" data-mood="idle">
+            <svg viewBox="0 0 200 210" aria-label="Low-poly bunny">
+                <!-- tail -->
+                <polygon points="46,158 62,150 70,164 56,174" fill="#FFF7E8"/>
+                <polygon points="62,150 70,164 56,174 58,164" fill="#E7D2A6"/>
+
+                <!-- body -->
+                <polygon points="66,158 82,136 120,136 134,158 138,182 118,194 80,194 62,182" fill="#F2CC90"/>
+                <polygon points="120,136 134,158 138,182 118,194 102,194 106,152" fill="#E0B173"/>
+                <!-- front paws -->
+                <polygon points="78,172 92,170 96,186 80,188" fill="#FFFDF6"/>
+                <polygon points="106,170 120,172 120,188 104,186" fill="#FFFDF6"/>
+
+                <!-- hind feet -->
+                <polygon points="58,184 82,180 88,195 62,198" fill="#FFF7E8"/>
+                <polygon points="116,180 140,184 138,198 112,195" fill="#FFF7E8"/>
+                <polygon points="58,184 62,198 88,195 86,191 64,191" fill="#E7D2A6"/>
+                <polygon points="116,180 112,195 138,198 137,193 118,191" fill="#E7D2A6"/>
+
+                <!-- spiky fur ruff, tucked behind the head -->
+                <polygon fill="#F2CC90" points="158,102 145.7,116.8 146.9,136.1 128.2,140.8 117.9,157.2 100,150 82.1,157.2 71.8,140.8 53.1,136.1 54.3,116.8 42,102 54.3,87.2 53.1,67.9 71.8,63.2 82.1,46.8 100,54 117.9,46.8 128.2,63.2 146.9,67.9 145.7,87.2"/>
+                <polygon fill="#E0B173" points="158,102 145.7,116.8 146.9,136.1 128.2,140.8 117.9,157.2 100,150 100,54 117.9,46.8 128.2,63.2 146.9,67.9 145.7,87.2"/>
+
+                <!-- ears -->
+                <g id="earL">
+                    <polygon points="68,14 84,4 96,62 80,72" fill="#FFF7E8"/>
+                    <polygon points="84,4 96,62 88,66 80,10" fill="#E7D2A6"/>
+                    <polygon points="76,24 85,18 90,58 82,64" fill="#E89AA0"/>
+                </g>
+                <g id="earR">
+                    <polygon points="108,6 124,18 120,74 104,66" fill="#FFF7E8"/>
+                    <polygon points="124,18 120,74 113,70 116,12" fill="#E7D2A6"/>
+                    <polygon points="112,22 120,30 116,64 108,58" fill="#E89AA0"/>
+                </g>
+
+                <!-- head -->
+                <polygon points="62,100 70,74 88,60 114,60 132,74 138,100 130,124 110,138 90,138 70,124" fill="#FFF7E8"/>
+                <polygon points="114,60 132,74 138,100 130,124 110,138 106,60" fill="#F6E7C6"/>
+                <!-- muzzle -->
+                <polygon points="82,112 100,105 118,112 116,130 100,140 84,130" fill="#FFFDF6"/>
+                <!-- nose -->
+                <polygon points="93,114 107,114 100,123" fill="#E89AA0"/>
+
+                <!-- ===== faces ===== -->
+                <g id="face-idle" class="face">
+                    <ellipse cx="84" cy="98" rx="4.8" ry="5.6" fill="#4A3B2A"/>
+                    <ellipse cx="116" cy="98" rx="4.8" ry="5.6" fill="#4A3B2A"/>
+                    <circle cx="85.8" cy="96" r="1.6" fill="#fff"/>
+                    <circle cx="117.8" cy="96" r="1.6" fill="#fff"/>
+                    <path d="M92 127 q8 6 16 0" stroke="#4A3B2A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                </g>
+
+                <g id="face-happy" class="face">
+                    <path d="M77 100 q7 -12 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                    <path d="M109 100 q7 -12 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                    <path d="M90 126 q10 15 20 0 z" fill="#C4676B"/>
+                    <ellipse cx="74" cy="112" rx="7.5" ry="4.6" fill="#F3B6B6" opacity="0.85"/>
+                    <ellipse cx="126" cy="112" rx="7.5" ry="4.6" fill="#F3B6B6" opacity="0.85"/>
+                </g>
+
+                <g id="face-sad" class="face">
+                    <ellipse cx="84" cy="101" rx="4.6" ry="5.4" fill="#4A3B2A"/>
+                    <ellipse cx="116" cy="101" rx="4.6" ry="5.4" fill="#4A3B2A"/>
+                    <circle cx="85.8" cy="99" r="1.5" fill="#fff"/>
+                    <circle cx="117.8" cy="99" r="1.5" fill="#fff"/>
+                    <!-- inner ends lifted = worried, not angry -->
+                    <path d="M75 94 l14 -5"  stroke="#4A3B2A" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M125 94 l-14 -5" stroke="#4A3B2A" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M92 133 q8 -8 16 0" stroke="#4A3B2A" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                    <g id="tear"><polygon points="78,107 82,113 78,119 74,113" fill="#7FC7F0"/></g>
+                </g>
+
+                <g id="face-tired" class="face">
+                    <path d="M77 96  q7 10 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                    <path d="M109 96 q7 10 14 0" stroke="#4A3B2A" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="100" cy="131" rx="4.6" ry="6" fill="#C4676B"/>
+                    <ellipse cx="74" cy="113" rx="7" ry="4.2" fill="#D9B7D6" opacity="0.7"/>
+                    <ellipse cx="126" cy="113" rx="7" ry="4.2" fill="#D9B7D6" opacity="0.7"/>
+                </g>
+
+                <g id="zzz" fill="#4A3B2A" font-family="Trebuchet MS, sans-serif" font-weight="bold">
+                    <text x="134" y="56" font-size="16">z</text>
+                    <text x="143" y="42" font-size="20">Z</text>
+                    <text x="153" y="26" font-size="24">Z</text>
+                </g>
+            </svg>
+        </div>
+
+        <!-- ---------- Overlays ---------- -->
+        <div class="overlay" id="startScreen">
+            <h1>🥗 Salad Rush</h1>
+            <p>Catch every salad you can. Salads feed her and keep her <b>happy</b>.
+               Chilies make her <b>sad</b> and cost a life. When energy runs out she gets
+               <b>tired</b>, slows right down — and falls asleep.</p>
+            <div class="legend">
+                <div><svg viewBox="0 0 60 60"><use href="#sym-salad"/></svg> +1 &amp; combo</div>
+                <div><svg viewBox="0 0 60 60"><use href="#sym-golden"/></svg> +5 bonus</div>
+                <div><svg viewBox="0 0 60 60"><use href="#sym-carrot"/></svg> full energy</div>
+                <div><svg viewBox="0 0 60 60"><use href="#sym-chili"/></svg> −1 life</div>
+            </div>
+            <button class="btn" id="startBtn">Start munching</button>
+            <span class="hint">Move: mouse / touch / ← → / A D &nbsp;·&nbsp; Pause: P</span>
+        </div>
+
+        <div class="overlay hidden" id="pauseScreen">
+            <h2>⏸ Paused</h2>
+            <span class="hint">Click anywhere or press P to resume</span>
+        </div>
+
+        <div class="overlay hidden" id="overScreen">
+            <h2 id="overTitle">Nap time!</h2>
+            <p id="overText"></p>
+            <div class="final">
+                <div class="stat"><span class="label">Score</span><span class="value" id="finalScore">0</span></div>
+                <div class="stat"><span class="label">Salads</span><span class="value" id="finalSalads">0</span></div>
+                <div class="stat"><span class="label">Best combo</span><span class="value" id="finalCombo">x1</span></div>
+            </div>
+            <button class="btn" id="againBtn">Play again</button>
+        </div>
+    </div>
+
+    <p class="footer">Move the bunny · fill her belly · keep her smiling</p>
+</div>
+
+<!-- ================= item art (symbols) ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="sym-salad" viewBox="0 0 60 60">
+            <polygon points="30,6 44,16 40,30 30,34 20,30 16,16" fill="#8FD46A"/>
+            <polygon points="30,6 44,16 40,30 30,34" fill="#6BB84A"/>
+            <polygon points="8,26 22,22 26,34 14,40" fill="#A6E06B"/>
+            <polygon points="52,26 38,22 34,34 46,40" fill="#6BB84A"/>
+            <polygon points="10,36 50,36 44,52 16,52" fill="#F6E7C6"/>
+            <polygon points="30,36 50,36 44,52 30,52" fill="#E7D2A6"/>
+            <polygon points="22,30 30,26 36,32 28,38" fill="#4E9636"/>
+            <polygon points="34,42 40,40 41,46 35,47" fill="#E86A5E"/>
+            <polygon points="19,43 25,41 26,47 20,48" fill="#E86A5E"/>
+        </symbol>
+
+        <symbol id="sym-golden" viewBox="0 0 60 60">
+            <polygon points="30,6 44,16 40,30 30,34 20,30 16,16" fill="#FFE07A"/>
+            <polygon points="30,6 44,16 40,30 30,34" fill="#F5C13B"/>
+            <polygon points="8,26 22,22 26,34 14,40" fill="#FFEDAE"/>
+            <polygon points="52,26 38,22 34,34 46,40" fill="#F5C13B"/>
+            <polygon points="10,36 50,36 44,52 16,52" fill="#FFF7E8"/>
+            <polygon points="30,36 50,36 44,52 30,52" fill="#F2CC90"/>
+            <polygon points="46,6 48,12 54,14 48,16 46,22 44,16 38,14 44,12" fill="#FFFDF0"/>
+        </symbol>
+
+        <symbol id="sym-carrot" viewBox="0 0 60 60">
+            <polygon points="30,54 18,22 30,16 42,22" fill="#F5943B"/>
+            <polygon points="30,54 30,16 42,22" fill="#DE7A25"/>
+            <polygon points="22,28 38,28 37,33 23,33" fill="#FFB566" opacity="0.75"/>
+            <polygon points="30,16 22,4 30,8 34,2 38,12" fill="#6BB84A"/>
+            <polygon points="30,16 34,2 38,12" fill="#4E9636"/>
+        </symbol>
+
+        <symbol id="sym-chili" viewBox="0 0 60 60">
+            <polygon points="34,10 44,20 42,40 30,52 20,44 26,26" fill="#E8483C"/>
+            <polygon points="34,10 44,20 42,40 30,52" fill="#C4332A"/>
+            <polygon points="30,14 38,12 34,4 26,8" fill="#6BB84A"/>
+            <polygon points="30,22 36,26 33,38 28,34" fill="#FF7B6B" opacity="0.65"/>
+        </symbol>
+    </defs>
+</svg>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ---------------------------------------------------------------
+       Elements
+    ---------------------------------------------------------------- */
+    const arena       = document.getElementById('arena');
+    const bunny       = document.getElementById('bunny');
+    const bunnyShadow = document.getElementById('bunnyShadow');
+    const scoreEl     = document.getElementById('score');
+    const bestEl      = document.getElementById('best');
+    const comboEl     = document.getElementById('combo');
+    const comboValue  = document.getElementById('comboValue');
+    const heartsEl    = document.getElementById('hearts');
+    const energyFill  = document.getElementById('energyFill');
+    const moodChip    = document.getElementById('moodChip');
+    const startScreen = document.getElementById('startScreen');
+    const pauseScreen = document.getElementById('pauseScreen');
+    const overScreen  = document.getElementById('overScreen');
+    const cloud1      = document.getElementById('cloud1');
+    const cloud2      = document.getElementById('cloud2');
+
+    const FACES = {
+        idle:  document.getElementById('face-idle'),
+        happy: document.getElementById('face-happy'),
+        sad:   document.getElementById('face-sad'),
+        tired: document.getElementById('face-tired')
+    };
+
+    /* ---------------------------------------------------------------
+       Tuning
+    ---------------------------------------------------------------- */
+    const GROUND_H      = 86;    // grass strip height
+    const MAX_ENERGY    = 100;
+    const SLEEP_GRACE   = 5;     // seconds at zero energy before she nods off
+    const START_LIVES   = 3;
+    const BASE_SPEED    = 560;   // bunny px/s (keyboard)
+    const MOOD_HOLD     = 1.6;   // seconds a happy/sad reaction lasts
+
+    const KINDS = {
+        salad:  { symbol: 'sym-salad',  weight: 60, points: 1, energy:  12, sound: 'munch' },
+        golden: { symbol: 'sym-golden', weight:  7, points: 5, energy:  26, sound: 'bonus' },
+        carrot: { symbol: 'sym-carrot', weight: 12, points: 1, energy: 100, sound: 'bonus' },
+        chili:  { symbol: 'sym-chili',  weight: 21, points: 0, energy: -14, sound: 'ouch'  }
+    };
+    const KIND_KEYS = Object.keys(KINDS);
+    const TOTAL_WEIGHT = KIND_KEYS.reduce((sum, k) => sum + KINDS[k].weight, 0);
+
+    /* ---------------------------------------------------------------
+       State
+    ---------------------------------------------------------------- */
+    let W = 0, H = 0, bunnyW = 150, bunnyH = 150;
+    let running = false, paused = false, over = false;
+    let items = [], keys = {}, pointerX = null;
+    let bunnyX = 0, bunnyVX = 0, lastTime = 0, spawnTimer = 0, cloudT = 0, animT = 0;
+
+    let score, lives, energy, combo, bestCombo, saladsEaten, zeroEnergyTime;
+    let moodTimer, mood, level, best;
+
+    best = Number(localStorage.getItem('saladRushBest') || 0);
+    bestEl.textContent = best;
+
+    /* ---------------------------------------------------------------
+       Sizing
+    ---------------------------------------------------------------- */
+    function measure() {
+        const r = arena.getBoundingClientRect();
+        W = r.width;
+        H = r.height;
+        bunnyW = bunny.offsetWidth;
+        bunnyH = bunny.offsetHeight;
+        bunnyX = clamp(bunnyX || W / 2, bunnyW / 2, W - bunnyW / 2);
+        placeBunny(0);
+    }
+    window.addEventListener('resize', measure);
+
+    const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+    const rand  = (lo, hi) => lo + Math.random() * (hi - lo);
+
+    /* ---------------------------------------------------------------
+       Audio (tiny WebAudio blips)
+    ---------------------------------------------------------------- */
+    let audioCtx = null, soundOn = true;
+    const soundBtn = document.getElementById('soundBtn');
+
+    function beep(freq, dur, type, gain) {
+        if (!soundOn) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const amp = audioCtx.createGain();
+            osc.type = type || 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            amp.gain.setValueAtTime(gain || 0.08, audioCtx.currentTime);
+            amp.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.connect(amp).connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) { /* audio is optional */ }
+    }
+
+    const SFX = {
+        munch: () => { beep(520, 0.09, 'triangle'); setTimeout(() => beep(680, 0.09, 'triangle'), 55); },
+        bonus: () => { [660, 880, 1180].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.05), i * 70)); },
+        ouch:  () => { beep(180, 0.25, 'sawtooth', 0.06); },
+        over:  () => { [440, 350, 260, 190].forEach((f, i) => setTimeout(() => beep(f, 0.28, 'sine', 0.07), i * 150)); }
+    };
+
+    soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    });
+
+    /* ---------------------------------------------------------------
+       Game flow
+    ---------------------------------------------------------------- */
+    function reset() {
+        items.forEach(it => it.el.remove());
+        items = [];
+        score = 0; lives = START_LIVES; energy = MAX_ENERGY;
+        combo = 0; bestCombo = 0; saladsEaten = 0; zeroEnergyTime = 0;
+        moodTimer = 0; mood = 'idle'; level = 1;
+        spawnTimer = 0.6;
+        bunnyX = W / 2; bunnyVX = 0;
+        over = false;
+        setMood('idle');
+        syncHUD();
+    }
+
+    function start() {
+        measure();
+        reset();
+        startScreen.classList.add('hidden');
+        overScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        running = true; paused = false;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+    }
+
+    function togglePause(force) {
+        if (!running || over) return;
+        paused = (typeof force === 'boolean') ? force : !paused;
+        pauseScreen.classList.toggle('hidden', !paused);
+        if (!paused) { lastTime = performance.now(); requestAnimationFrame(loop); }
+    }
+
+    function gameOver(reason) {
+        running = false; over = true;
+        items.forEach(it => it.el.remove());
+        items = [];
+        SFX.over();
+        setMood(reason === 'sleep' ? 'tired' : 'sad', 999);
+        if (score > best) {
+            best = score;
+            localStorage.setItem('saladRushBest', String(best));
+            bestEl.textContent = best;
+        }
+        document.getElementById('overTitle').textContent =
+            reason === 'sleep' ? '😴 She fell asleep…' : '😢 Too many chilies!';
+        document.getElementById('overText').textContent =
+            reason === 'sleep'
+                ? 'No energy left — she curled up for a nap mid-meadow. Feed her faster next time!'
+                : 'Her tummy has had enough spice for one day. Aim for the greens!';
+        document.getElementById('finalScore').textContent  = score;
+        document.getElementById('finalSalads').textContent = saladsEaten;
+        document.getElementById('finalCombo').textContent  = 'x' + Math.max(1, bestCombo);
+        overScreen.classList.remove('hidden');
+    }
+
+    /* ---------------------------------------------------------------
+       Mood
+    ---------------------------------------------------------------- */
+    function setMood(next, hold) {
+        mood = next;
+        if (hold) moodTimer = hold;
+        bunny.dataset.mood = next;
+        for (const key in FACES) {
+            FACES[key].style.display = (key === next) ? '' : 'none';
+        }
+        const labels = { idle: 'Curious', happy: 'Happy!', sad: 'Sad…', tired: 'Tired 💤' };
+        moodChip.dataset.mood = next;
+        moodChip.textContent = labels[next];
+    }
+
+    function refreshMood(dt) {
+        if (over) return;
+        if (moodTimer > 0) moodTimer -= dt;
+
+        // Energy always wins: an exhausted bunny is a tired bunny.
+        if (energy <= 22) {
+            if (mood !== 'tired') setMood('tired');
+            return;
+        }
+        if (moodTimer <= 0 && mood !== 'idle') setMood('idle');
+        if (mood === 'tired' && energy > 22) setMood('idle');
+    }
+
+    /* ---------------------------------------------------------------
+       HUD
+    ---------------------------------------------------------------- */
+    function syncHUD() {
+        scoreEl.textContent = score;
+        heartsEl.innerHTML = '';
+        for (let i = 0; i < START_LIVES; i++) {
+            const h = document.createElement('span');
+            h.className = 'heart' + (i < lives ? '' : ' gone');
+            h.textContent = '❤️';
+            heartsEl.appendChild(h);
+        }
+        const pct = clamp(energy / MAX_ENERGY, 0, 1) * 100;
+        energyFill.style.width = pct + '%';
+        energyFill.className = 'energy-fill' + (pct <= 22 ? ' low' : pct <= 55 ? ' mid' : '');
+
+        const mult = multiplier();
+        comboEl.classList.toggle('hidden', combo < 2);
+        comboValue.textContent = 'x' + mult;
+    }
+
+    const multiplier = () => clamp(1 + Math.floor(combo / 3), 1, 5);
+
+    /* ---------------------------------------------------------------
+       Items
+    ---------------------------------------------------------------- */
+    function pickKind() {
+        let roll = Math.random() * TOTAL_WEIGHT;
+        for (const key of KIND_KEYS) {
+            roll -= KINDS[key].weight;
+            if (roll <= 0) return key;
+        }
+        return 'salad';
+    }
+
+    function spawnItem() {
+        const kind = pickKind();
+        const el = document.createElement('div');
+        el.className = 'item' + (kind === 'golden' ? ' golden' : '');
+        el.innerHTML = '<svg viewBox="0 0 60 60"><use href="#' + KINDS[kind].symbol + '"/></svg>';
+        arena.appendChild(el);
+
+        const size = el.offsetWidth || 54;
+        items.push({
+            el, kind, size,
+            x: rand(size, W - size),
+            y: -size,
+            vy: rand(150, 200) + level * 22,
+            vx: rand(-40, 40),
+            rot: rand(0, 360),
+            spin: rand(-110, 110)
+        });
+    }
+
+    function popText(x, y, text, color) {
+        const el = document.createElement('div');
+        el.className = 'pop';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        arena.appendChild(el);
+        setTimeout(() => el.remove(), 800);
+    }
+
+    function burst(x, y, color) {
+        for (let i = 0; i < 7; i++) {
+            const s = document.createElement('div');
+            s.className = 'speck';
+            s.style.background = color;
+            s.style.left = x + 'px';
+            s.style.top = y + 'px';
+            s.style.setProperty('--dx', rand(-70, 70) + 'px');
+            s.style.setProperty('--dy', rand(-80, -10) + 'px');
+            arena.appendChild(s);
+            setTimeout(() => s.remove(), 660);
+        }
+    }
+
+    /* ---------------------------------------------------------------
+       Catching
+    ---------------------------------------------------------------- */
+    function catchZone() {
+        const feetY = H - GROUND_H + 12;          // where she stands
+        const topY  = feetY - bunnyH;             // top of her ears
+        return {
+            left:  bunnyX - bunnyW * 0.34,
+            right: bunnyX + bunnyW * 0.34,
+            top:   topY + bunnyH * 0.22,          // mouth / head band
+            bottom: topY + bunnyH * 0.72
+        };
+    }
+
+    function collect(item) {
+        const info = KINDS[item.kind];
+        const cx = item.x, cy = item.y;
+
+        if (item.kind === 'chili') {
+            lives--;
+            combo = 0;
+            energy = clamp(energy + info.energy, 0, MAX_ENERGY);
+            setMood('sad', MOOD_HOLD);
+            SFX.ouch();
+            popText(cx, cy, '🌶 ouch!', '#FF9A8F');
+            burst(cx, cy, '#E8483C');
+            if (lives <= 0) { syncHUD(); gameOver('chili'); return; }
+        } else {
+            combo++;
+            bestCombo = Math.max(bestCombo, multiplier());
+            const gained = info.points * multiplier();
+            score += gained;
+            energy = clamp(energy + info.energy, 0, MAX_ENERGY);
+            if (item.kind !== 'carrot') saladsEaten++;
+            setMood('happy', MOOD_HOLD);
+            SFX[info.sound]();
+            popText(cx, cy, item.kind === 'carrot' ? '⚡ energy!' : '+' + gained,
+                    item.kind === 'golden' ? '#FFD469' : '#D9FFC0');
+            burst(cx, cy, item.kind === 'carrot' ? '#F5943B' : item.kind === 'golden' ? '#FFD469' : '#8FD46A');
+            level = 1 + Math.floor(score / 14);
+        }
+        syncHUD();
+    }
+
+    function missed(item) {
+        if (item.kind === 'chili') return;   // dodging spice is good
+        combo = 0;
+        energy = clamp(energy - 4, 0, MAX_ENERGY);
+        setMood('sad', 0.9);
+        popText(item.x, H - GROUND_H - 10, 'missed…', '#B8CBE8');
+        syncHUD();
+    }
+
+    /* ---------------------------------------------------------------
+       Rendering the bunny
+    ---------------------------------------------------------------- */
+    function placeBunny(t) {
+        const feetY = H - GROUND_H + 12;
+        let bob = 0, tilt = 0, squash = 1;
+
+        if (mood === 'happy')      { bob = Math.abs(Math.sin(t * 9)) * -14; squash = 1 + Math.sin(t * 9) * 0.03; }
+        else if (mood === 'tired') { bob = Math.sin(t * 1.6) * 3;  tilt = Math.sin(t * 1.6) * 4; squash = 0.96; }
+        else if (mood === 'sad')   { bob = 2; tilt = 0; squash = 0.97; }
+        else                       { bob = Math.sin(t * 3) * 2; }
+
+        tilt += clamp(bunnyVX / 120, -8, 8);   // lean into the run
+
+        bunny.style.transform =
+            'translate3d(' + (bunnyX - bunnyW / 2) + 'px,' + (feetY - bunnyH + bob) + 'px,0)' +
+            ' rotate(' + tilt + 'deg) scaleY(' + squash + ')';
+
+        const shadowScale = 1 + bob / 60;
+        bunnyShadow.style.transform =
+            'translate3d(' + (bunnyX - 54) + 'px,' + (feetY - 14) + 'px,0) scale(' + shadowScale + ')';
+    }
+
+    /* ---------------------------------------------------------------
+       Main loop
+    ---------------------------------------------------------------- */
+    function loop(now) {
+        if (!running || paused) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        animT += dt;
+
+        /* --- bunny movement --- */
+        const speed = BASE_SPEED * (mood === 'tired' ? 0.5 : mood === 'sad' ? 0.85 : 1);
+        let target = null;
+        if (pointerX !== null) target = pointerX;
+
+        let dir = 0;
+        if (keys.left)  dir -= 1;
+        if (keys.right) dir += 1;
+
+        if (dir !== 0) {
+            pointerX = null;
+            bunnyVX = dir * speed;
+            bunnyX += bunnyVX * dt;
+        } else if (target !== null) {
+            const diff = target - bunnyX;
+            const step = clamp(diff, -speed * dt, speed * dt);
+            bunnyVX = step / dt;
+            bunnyX += step;
+        } else {
+            bunnyVX = 0;
+        }
+        bunnyX = clamp(bunnyX, bunnyW / 2, W - bunnyW / 2);
+
+        /* --- energy drain --- */
+        energy = clamp(energy - (2.6 + level * 0.35) * dt, 0, MAX_ENERGY);
+        if (energy <= 0) {
+            zeroEnergyTime += dt;
+            if (zeroEnergyTime >= SLEEP_GRACE) { syncHUD(); gameOver('sleep'); return; }
+        } else {
+            zeroEnergyTime = 0;
+        }
+
+        refreshMood(dt);
+
+        /* --- spawning --- */
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+            spawnItem();
+            spawnTimer = Math.max(0.42, 1.15 - level * 0.06) * rand(0.75, 1.25);
+        }
+
+        /* --- items --- */
+        const zone = catchZone();
+        for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.y += it.vy * dt;
+            it.x = clamp(it.x + it.vx * dt, it.size / 2, W - it.size / 2);
+            it.rot += it.spin * dt;
+            it.el.style.transform =
+                'translate3d(' + (it.x - it.size / 2) + 'px,' + (it.y - it.size / 2) + 'px,0) rotate(' + it.rot + 'deg)';
+
+            const hit = it.x > zone.left && it.x < zone.right && it.y > zone.top && it.y < zone.bottom;
+            if (hit) {
+                it.el.remove();
+                items.splice(i, 1);
+                collect(it);
+                if (over) return;
+                continue;
+            }
+            if (it.y - it.size / 2 > H - GROUND_H + 26) {
+                it.el.remove();
+                items.splice(i, 1);
+                missed(it);
+            }
+        }
+
+        /* --- scenery --- */
+        cloudT += dt;
+        cloud1.style.left = (((cloudT * 16) % (W + 160)) - 130) + 'px';
+        cloud2.style.left = (W - ((cloudT * 11) % (W + 160)) + 40) + 'px';
+
+        placeBunny(animT);
+        syncEnergyOnly();
+        requestAnimationFrame(loop);
+    }
+
+    // cheap per-frame HUD update (energy bar only; the rest changes on events)
+    function syncEnergyOnly() {
+        const pct = clamp(energy / MAX_ENERGY, 0, 1) * 100;
+        energyFill.style.width = pct + '%';
+        const cls = 'energy-fill' + (pct <= 22 ? ' low' : pct <= 55 ? ' mid' : '');
+        if (energyFill.className !== cls) energyFill.className = cls;
+    }
+
+    /* ---------------------------------------------------------------
+       Input
+    ---------------------------------------------------------------- */
+    document.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft'  || k === 'a') { keys.left  = true; e.preventDefault(); }
+        if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
+        if (k === 'p' || k === 'escape') togglePause();
+        if (k === ' ' || k === 'enter') {
+            if (!running && !startScreen.classList.contains('hidden')) start();
+            else if (over) start();
+            e.preventDefault();
+        }
+    });
+    document.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft'  || k === 'a') keys.left  = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+    });
+
+    function pointerFromEvent(e) {
+        const r = arena.getBoundingClientRect();
+        const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        return clamp(clientX - r.left, 0, r.width);
+    }
+    arena.addEventListener('mousemove', (e) => { if (running && !paused) pointerX = pointerFromEvent(e); });
+    arena.addEventListener('touchstart', (e) => { pointerX = pointerFromEvent(e); }, { passive: true });
+    arena.addEventListener('touchmove',  (e) => { pointerX = pointerFromEvent(e); e.preventDefault(); }, { passive: false });
+    arena.addEventListener('mouseleave', () => { pointerX = null; });
+
+    document.getElementById('startBtn').addEventListener('click', (e) => { e.stopPropagation(); start(); });
+    document.getElementById('againBtn').addEventListener('click', (e) => { e.stopPropagation(); start(); });
+    startScreen.addEventListener('click', start);
+    overScreen.addEventListener('click', start);
+    pauseScreen.addEventListener('click', () => togglePause(false));
+    document.getElementById('pauseBtn').addEventListener('click', (e) => { e.stopPropagation(); togglePause(); });
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) togglePause(true); });
+
+    /* ---------------------------------------------------------------
+       Boot
+    ---------------------------------------------------------------- */
+    score = 0; lives = START_LIVES; energy = MAX_ENERGY; combo = 0;
+    bestCombo = 0; saladsEaten = 0; zeroEnergyTime = 0; moodTimer = 0; level = 1;
+    measure();
+    setMood('idle');
+    syncHUD();
+})();
+</script>
+</body>
+</html>
